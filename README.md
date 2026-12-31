@@ -61,3 +61,31 @@ npx --no-install vitest run tests/validation/ws-outbound.test.ts --bail=1
 Test Files  1 passed (1)
 Tests  18 passed (18)
 ```
+
+## macOS desktop and repository checks
+
+Tested commit `6c39fa90700b559db3a8da0769a37c8d6263b7e6` after merging main. The browser and targeted Vitest results above are from the feature commit before that merge.
+
+For the Electron development build, use the same `PASEO_MCP_QA_DIR` setup as the browser test. Copy `mcp-electron.local.spec.ts` into `packages/desktop/e2e/` and run these commands from the repository root after building the app dependencies and CLI.
+
+```sh
+npm run build:main --workspace=@getpaseo/desktop
+E2E_DESKTOP_RUNTIME=1 EXPO_UNSTABLE_HEADLESS=1 npm exec --workspace=@getpaseo/desktop -- playwright test --config=playwright.config.ts --project=desktop e2e/mcp-electron.local.spec.ts
+```
+
+```text
+  ✓  1 [desktop] › e2e/mcp-electron.local.spec.ts:154:1 › reconnects a failed MCP server in Electron (8.8s)
+[e2e] Worker 0 daemon stopped
+[e2e] Metro stopped
+
+  1 passed (24.8s)
+```
+
+The fixture records every start of the healthy server. It checks that the file contains one PID before reconnecting the failed server and has exactly the same contents afterward. See the [recording](mac-reconnect.webm), [initial status](mac-failed.png) and [final status](mac-connected.png).
+
+Repository checks ran without the local Playwright fixtures in the source tree. All commands exited with status 0.
+
+- [`npm run typecheck`](typecheck.log)
+- [`npm run lint`](lint.log)
+- [`npm run format:check`](format.log)
+- [`npm run format`](format-write.log) in a clean worktree followed by `git diff --exit-code --stat` with no output.
